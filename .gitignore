@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.wrangler/
+.env
+.env.*
+!.env.example
+
+# Legacy ANIGLOBAL workspace, not part of the website repo
+.git_backup/
+ANIGLOBAL-client/
+core/
+frontend/
+workers/
+tools/
