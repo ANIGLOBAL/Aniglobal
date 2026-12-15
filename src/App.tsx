@@ -43,42 +43,42 @@ const FALLBACK_PLATFORMS: Platform[] = [
   {
     slug: 'nova',
     name: 'Nova',
-    description: 'Du an Nova trong he sinh thai ANIGLOBAL.',
+    description: 'Dự án Nova trong hệ sinh thái ANIGLOBAL.',
     link: '',
     status: 'on-going'
   },
   {
     slug: 'stocklab',
     name: 'StockLab',
-    description: 'Thi truong mo phong.',
+    description: 'Thị trường mô phỏng.',
     link: '',
     status: 'on-going'
   },
   {
     slug: 'unitedchat',
     name: 'UnitedChat',
-    description: 'Nen tang tro chuyen cong khai tren GitHub Pages.',
+    description: 'Nền tảng trò chuyện công khai trên GitHub Pages.',
     link: 'https://aniglobal.github.io/UnitedChat/',
     status: 'on-going'
   },
   {
     slug: 'formtext',
     name: 'FormText',
-    description: 'Nen tang bieu mau va noi dung.',
+    description: 'Nền tảng biểu mẫu và nội dung.',
     link: '',
     status: 'on-going'
   },
   {
     slug: 'linksite',
     name: 'LinkSite',
-    description: 'Trang ca nhan va lien ket.',
+    description: 'Trang cá nhân và liên kết.',
     link: '',
     status: 'on-going'
   },
   {
     slug: 'aniviet',
     name: 'ANIVIET',
-    description: 'Anime, manga va van hoa Nhat Ban.',
+    description: 'Anime, manga và văn hóa Nhật Bản.',
     link: '',
     status: 'on-going'
   }
@@ -114,7 +114,7 @@ function usePlatforms() {
         const live = Array.isArray(data.platforms) ? data.platforms : [];
         if (live.length > 0) setPlatforms(live);
       })
-      .catch(() => setError('Dang hien thi danh sach mac dinh.'))
+      .catch(() => setError('Đang hiển thị danh sách mặc định.'))
       .finally(() => setLoading(false));
   }, []);
 
@@ -129,10 +129,10 @@ function Header() {
         ANIGLOBAL
       </a>
       <nav>
-        <a href="/Aniglobal/">Home</a>
-        <a href="/Aniglobal/products">Products</a>
-        <a href="/Aniglobal/about">About</a>
-        <a className="nav-cta" href="/Aniglobal/login">Account</a>
+        <a href="/Aniglobal/">Trang chủ</a>
+        <a href="/Aniglobal/products">Sản phẩm</a>
+        <a href="/Aniglobal/about">Giới thiệu</a>
+        <a className="nav-cta" href="/Aniglobal/login">Tài khoản</a>
       </nav>
     </header>
   );
@@ -144,30 +144,30 @@ function Home() {
     <main>
       <section className="hero">
         <p className="eyebrow">ONE ACCOUNT. SIX PRODUCTS.</p>
-        <h1>He sinh thai so cua ANIGLOBAL.</h1>
+        <h1>Hệ sinh thái số của ANIGLOBAL.</h1>
         <p className="lede">
-          Mot danh tinh ANIGLOBAL Account, mot lop quan tri trung tam va cac san pham doc lap
-          cung van hanh tren nen tang chung.
+          Một danh tính ANIGLOBAL Account, một lớp quản trị trung tâm và các sản phẩm độc lập
+          cùng vận hành trên nền tảng chung.
         </p>
         <div className="hero-actions">
-          <a className="button" href="/Aniglobal/products">Kham pha san pham</a>
-          <a className="button ghost" href="/Aniglobal/about">Ve ANIGLOBAL</a>
+          <a className="button" href="/Aniglobal/products">Khám phá sản phẩm</a>
+          <a className="button ghost" href="/Aniglobal/about">Về ANIGLOBAL</a>
         </div>
       </section>
       <section className="section">
         <div className="section-head">
           <p className="eyebrow">PRODUCTS</p>
-          <h2>Dang van hanh</h2>
+          <h2>Đang vận hành</h2>
         </div>
-        {loading && <p className="muted">Dang tai...</p>}
+        {loading && <p className="muted">Đang tải...</p>}
         {error && <p className="error">{error}</p>}
         <div className="grid">
           {platforms.map((platform) => (
             <a className="card" href={`/Aniglobal/product/${platform.slug}`} key={platform.slug}>
               <span className="status">{platform.status}</span>
               <h3>{platform.name}</h3>
-              <p>{platform.description || 'San pham thuoc he sinh thai ANIGLOBAL.'}</p>
-              <span className="card-link">Xem chi tiet</span>
+              <p>{platform.description || 'Sản phẩm thuộc hệ sinh thái ANIGLOBAL.'}</p>
+              <span className="card-link">Xem chi tiết</span>
             </a>
           ))}
         </div>
@@ -181,9 +181,9 @@ function Products() {
   return (
     <main className="page">
       <p className="eyebrow">CATALOG</p>
-      <h1>San pham</h1>
-      <p className="lede">Danh sach duoc dong bo tu ANIGLOBAL Admin API.</p>
-      {loading && <p className="muted">Dang tai...</p>}
+      <h1>Sản phẩm</h1>
+      <p className="lede">Danh sách được đồng bộ từ ANIGLOBAL Admin API.</p>
+      {loading && <p className="muted">Đang tải...</p>}
       {error && <p className="error">{error}</p>}
       <div className="grid">
         {platforms.map((platform) => (
@@ -191,7 +191,7 @@ function Products() {
             <span className="status">{platform.status}</span>
             <h3>{platform.name}</h3>
             <p>{platform.description}</p>
-            <span className="card-link">Xem chi tiet</span>
+            <span className="card-link">Xem chi tiết</span>
           </a>
         ))}
       </div>
@@ -204,13 +204,13 @@ function ProductDetail({ slug }: { slug: string }) {
   const platform = platforms.find((item) => item.slug === slug);
   return (
     <main className="page">
-      <a className="back" href="/Aniglobal/products">← San pham</a>
-      {loading && <p className="muted">Dang tai...</p>}
+      <a className="back" href="/Aniglobal/products">← Sản phẩm</a>
+      {loading && <p className="muted">Đang tải...</p>}
       {error && <p className="error">{error}</p>}
       {!loading && !platform && (
         <>
-          <h1>Khong tim thay san pham</h1>
-          <p className="lede">San pham khong ton tai hoac da dong.</p>
+          <h1>Không tìm thấy sản phẩm</h1>
+          <p className="lede">Sản phẩm không tồn tại hoặc đã đóng.</p>
         </>
       )}
       {platform && (
@@ -219,9 +219,9 @@ function ProductDetail({ slug }: { slug: string }) {
           <h1>{platform.name}</h1>
           <p className="lede">{platform.description}</p>
           {platform.link ? (
-            <a className="button" href={platform.link} rel="noreferrer">Mo san pham</a>
+            <a className="button" href={platform.link} rel="noreferrer">Mở sản phẩm</a>
           ) : (
-            <p className="muted">San pham nay chua mo cong khai.</p>
+            <p className="muted">Sản phẩm này chưa mở công khai.</p>
           )}
         </article>
       )}
@@ -235,13 +235,13 @@ function About() {
       <p className="eyebrow">ABOUT</p>
       <h1>ANIGLOBAL</h1>
       <p className="lede">
-        ANIGLOBAL xay dung he sinh thai san pham so voi mot danh tinh chung, phan quyen trung tam
-        va du lieu van hanh doc lap cho tung san pham.
+        ANIGLOBAL xây dựng hệ sinh thái sản phẩm số với một danh tính chung, phân quyền trung tâm
+        và dữ liệu vận hành độc lập cho từng sản phẩm.
       </p>
       <div className="about-grid">
-        <div><h3>ANIGLOBAL Account</h3><p>Nguon xac thuc duy nhat, 2FA va phien dang nhap an toan.</p></div>
-        <div><h3>ANIGLOBAL Admin</h3><p>Quan tri tap trung voi RBAC, audit va scope theo san pham.</p></div>
-        <div><h3>San pham</h3><p>Nova, StockLab, UnitedChat, FormText, LinkSite va ANIVIET.</p></div>
+        <div><h3>ANIGLOBAL Account</h3><p>Nguồn xác thực duy nhất, 2FA và phiên đăng nhập an toàn.</p></div>
+        <div><h3>ANIGLOBAL Admin</h3><p>Quản trị tập trung với RBAC, audit và scope theo sản phẩm.</p></div>
+        <div><h3>Sản phẩm</h3><p>Nova, StockLab, UnitedChat, FormText, LinkSite và ANIVIET.</p></div>
       </div>
     </main>
   );
@@ -295,8 +295,8 @@ function TurnstileBox({ onToken }: { onToken: (token: string) => void }) {
     };
   }, [onToken]);
 
-  if (!turnstileSiteKey) return <p className="error auth-message">Turnstile chua duoc cau hinh.</p>;
-  if (scriptError) return <p className="error auth-message">Khong tai duoc Turnstile. Vui long tai lai trang.</p>;
+  if (!turnstileSiteKey) return <p className="error auth-message">Turnstile chưa được cấu hình.</p>;
+  if (scriptError) return <p className="error auth-message">Không tải được Turnstile. Vui lòng tải lại trang.</p>;
   return <div className="auth-turnstile" ref={containerRef} />;
 }
 
@@ -327,11 +327,11 @@ function Login() {
     event.preventDefault();
     setError('');
     if (!authUrl) {
-      setError('Auth URL chua duoc cau hinh.');
+      setError('Auth URL chưa được cấu hình.');
       return;
     }
     if (!turnstileToken) {
-      setError('Vui long cho xac minh bot hoan tat.');
+      setError('Vui lòng chờ xác minh bot hoàn tất.');
       return;
     }
     setBusy(true);
@@ -347,14 +347,14 @@ function Login() {
         })
       });
       const data = await readJson(response);
-      if (!response.ok) throw new Error(String(data.error || `Dang nhap that bai (${response.status})`));
-      if (!data.token || !data.user) throw new Error('Phan hoi dang nhap khong hop le.');
+      if (!response.ok) throw new Error(String(data.error || `Đăng nhập thất bại (${response.status})`));
+      if (!data.token || !data.user) throw new Error('Phản hồi đăng nhập không hợp lệ.');
       setToken(String(data.token));
       setUser(data.user as AccountUser);
       setPassword('');
       setStage(data.user.authenticator_enabled ? 'ready' : 'enable');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Dang nhap that bai.');
+      setError(err instanceof Error ? err.message : 'Đăng nhập thất bại.');
       setTurnstileToken('');
       setTurnstileKey((value) => value + 1);
     } finally {
@@ -372,14 +372,14 @@ function Login() {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await readJson(response);
-      if (!response.ok) throw new Error(String(data.error || `Khong tao duoc thiet lap 2FA (${response.status})`));
+      if (!response.ok) throw new Error(String(data.error || `Không tạo được thiết lập 2FA (${response.status})`));
       setSetup({
         secret: String(data.secret || ''),
         uri: String(data.uri || ''),
         recoveryKey: String(data.recoveryKey || '')
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Khong tao duoc thiet lap 2FA.');
+      setError(err instanceof Error ? err.message : 'Không tạo được thiết lập 2FA.');
     } finally {
       setBusy(false);
     }
@@ -389,7 +389,7 @@ function Login() {
     if (!token) return;
     const trimmed = code.trim();
     if (trimmed.length !== 6) {
-      setError('Ma xac thuc phai co 6 chu so.');
+      setError('Mã xác thực phải có 6 chữ số.');
       return;
     }
     setBusy(true);
@@ -404,11 +404,11 @@ function Login() {
         body: JSON.stringify({ code: trimmed })
       });
       const data = await readJson(response);
-      if (!response.ok) throw new Error(String(data.error || `Khong xac minh duoc ma (${response.status})`));
+      if (!response.ok) throw new Error(String(data.error || `Không xác minh được mã (${response.status})`));
       setCode('');
       setStage('done');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Ma xac thuc khong dung.');
+      setError(err instanceof Error ? err.message : 'Mã xác thực không đúng.');
     } finally {
       setBusy(false);
     }
@@ -417,14 +417,14 @@ function Login() {
   return (
     <main className="page narrow">
       <p className="eyebrow">ACCOUNT</p>
-      <h1>Dang nhap ANIGLOBAL Account</h1>
+      <h1>Đăng nhập ANIGLOBAL Account</h1>
       <p className="lede">
-        Trang nay khong luu mat khau. Viec xac thuc duoc thuc hien tai dich vu ANIGLOBAL Account.
+        Trang này không lưu mật khẩu. Việc xác thực được thực hiện tại dịch vụ ANIGLOBAL Account.
       </p>
       {stage === 'login' && (
         <form className="auth-form" onSubmit={handleLogin}>
           <label className="auth-field">
-            Email hoac ten dang nhap
+            Email hoặc tên đăng nhập
             <input
               value={loginId}
               onChange={(event) => setLoginId(event.target.value)}
@@ -433,7 +433,7 @@ function Login() {
             />
           </label>
           <label className="auth-field">
-            Mat khau
+            Mật khẩu
             <input
               type="password"
               value={password}
@@ -445,30 +445,30 @@ function Login() {
           {authUrl ? (
             <TurnstileBox key={turnstileKey} onToken={setTurnstileToken} />
           ) : (
-            <p className="error auth-message">Auth URL chua duoc cau hinh.</p>
+            <p className="error auth-message">Auth URL chưa được cấu hình.</p>
           )}
           {error && <p className="error auth-message">{error}</p>}
           <div className="auth-actions">
             <button className="button" type="submit" disabled={busy}>
-              {busy ? 'Dang dang nhap...' : 'Dang nhap'}
+              {busy ? 'Đang đăng nhập...' : 'Đăng nhập'}
             </button>
           </div>
         </form>
       )}
       {stage !== 'login' && user && (
         <section className="auth-panel">
-          <p className="eyebrow">DA XAC THUC</p>
+          <p className="eyebrow">ĐÃ XÁC THỰC</p>
           <h2>{user.username}</h2>
           <p className="muted auth-user">{user.email} · {user.role}</p>
           {stage === 'enable' && !setup && (
             <>
               <p className="auth-note">
-                Tai khoan chua bat xac thuc hai yeu to (2FA). Ban can tu thiet lap authenticator truoc khi vao Admin.
+                Tài khoản chưa bật xác thực hai yếu tố (2FA). Bạn cần tự thiết lập authenticator trước khi vào Admin.
               </p>
               {error && <p className="error auth-message">{error}</p>}
               <div className="auth-actions">
                 <button className="button" type="button" onClick={startSetup} disabled={busy}>
-                  {busy ? 'Dang tao thiet lap...' : 'Thiet lap 2FA'}
+                  {busy ? 'Đang tạo thiết lập...' : 'Thiết lập 2FA'}
                 </button>
               </div>
             </>
@@ -476,21 +476,21 @@ function Login() {
           {stage === 'enable' && setup && (
             <div className="auth-setup">
               <p className="auth-note">
-                Them tai khoan vao ung dung authenticator bang secret duoi day, sau do nhap ma 6 chu so.
+                Thêm tài khoản vào ứng dụng authenticator bằng mã bí mật dưới đây, sau đó nhập mã 6 chữ số.
               </p>
               <div className="auth-field">
-                <span>Secret</span>
+                <span>Mã bí mật (secret)</span>
                 <code className="auth-secret">{setup.secret}</code>
               </div>
               <div className="auth-field">
-                <span>Recovery key (chi hien mot lan)</span>
+                <span>Khóa khôi phục (chỉ hiển thị một lần)</span>
                 <code className="auth-secret">{setup.recoveryKey}</code>
               </div>
               <p className="auth-warning">
-                Hay luu recovery key o noi an toan. Ban can no de khoi phuc khi mat thiet bi.
+                Hãy lưu khóa khôi phục ở nơi an toàn. Bạn cần nó để khôi phục khi mất thiết bị.
               </p>
               <label className="auth-field">
-                Ma xac thuc 6 chu so
+                Mã xác thực 6 chữ số
                 <input
                   value={code}
                   onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -502,41 +502,41 @@ function Login() {
               {error && <p className="error auth-message">{error}</p>}
               <div className="auth-actions">
                 <button className="button" type="button" onClick={verifySetup} disabled={busy || code.trim().length !== 6}>
-                  {busy ? 'Dang xac minh...' : 'Xac nhan va bat 2FA'}
+                  {busy ? 'Đang xác minh...' : 'Xác nhận và bật 2FA'}
                 </button>
               </div>
             </div>
           )}
           {stage === 'done' && (
             <>
-              <p className="auth-note">2FA da duoc bat thanh cong.</p>
+              <p className="auth-note">2FA đã được bật thành công.</p>
               {setup && (
                 <div className="auth-field">
-                  <span>Recovery key (chi hien mot lan)</span>
+                  <span>Khóa khôi phục (chỉ hiển thị một lần)</span>
                   <code className="auth-secret">{setup.recoveryKey}</code>
                 </div>
               )}
               {isStaff ? (
                 <div className="auth-actions">
-                  <a className="button" href="/Aniglobal_Admin/">Mo ANIGLOBAL Admin</a>
+                  <a className="button" href="/Aniglobal_Admin/">Mở ANIGLOBAL Admin</a>
                 </div>
               ) : (
-                <p className="auth-note">Ban da dang nhap ANIGLOBAL Account.</p>
+                <p className="auth-note">Bạn đã đăng nhập ANIGLOBAL Account.</p>
               )}
             </>
           )}
           {stage === 'ready' && (
             <>
-              <p className="auth-note">Tai khoan da bat 2FA. Dang nhap Admin se yeu cau ma TOTP.</p>
+              <p className="auth-note">Tài khoản đã bật 2FA. Đăng nhập Admin sẽ yêu cầu mã TOTP.</p>
               {isStaff && (
                 <div className="auth-actions">
-                  <a className="button" href="/Aniglobal_Admin/">Mo ANIGLOBAL Admin</a>
+                  <a className="button" href="/Aniglobal_Admin/">Mở ANIGLOBAL Admin</a>
                 </div>
               )}
             </>
           )}
           <div className="auth-actions">
-            <a className="button ghost" href="/Aniglobal/">Ve trang chu</a>
+            <a className="button ghost" href="/Aniglobal/">Về trang chủ</a>
           </div>
         </section>
       )}
@@ -549,13 +549,13 @@ function AuthContinue() {
   return (
     <main className="page narrow">
       <p className="eyebrow">AUTH</p>
-      <h1>Tiep tuc dang nhap</h1>
+      <h1>Tiếp tục đăng nhập</h1>
       <p className="lede">
         {params.get('code')
-          ? 'Da nhan ma uy quyen. Phien dang nhap se duoc hoan tat boi ung dung dich.'
-          : 'Khong co ma uy quyen trong duong dan.'}
+          ? 'Đã nhận mã ủy quyền. Phiên đăng nhập sẽ được hoàn tất bởi ứng dụng đích.'
+          : 'Không có mã ủy quyền trong đường dẫn.'}
       </p>
-      <a className="button ghost" href="/Aniglobal/">Ve trang chu</a>
+      <a className="button ghost" href="/Aniglobal/">Về trang chủ</a>
     </main>
   );
 }
@@ -564,8 +564,8 @@ function NotFound() {
   return (
     <main className="page narrow">
       <p className="eyebrow">404</p>
-      <h1>Khong tim thay trang</h1>
-      <a className="button" href="/Aniglobal/">Ve trang chu</a>
+      <h1>Không tìm thấy trang</h1>
+      <a className="button" href="/Aniglobal/">Về trang chủ</a>
     </main>
   );
 }
@@ -586,7 +586,7 @@ export default function App() {
       {content}
       <footer>
         <span>ANIGLOBAL</span>
-        <span>Account · Admin · Products</span>
+        <span>Tài khoản · Quản trị · Sản phẩm</span>
       </footer>
     </>
   );
