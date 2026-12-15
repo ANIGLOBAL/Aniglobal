@@ -64,6 +64,29 @@ h2 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -0.03em; }
 .about-grid p { color: var(--muted); line-height: 1.55; font-size: 14px; }
 .muted { color: var(--muted); margin-top: 24px; }
 .error { color: #a93636; margin-top: 24px; }
+button.button { border: 0; cursor: pointer; font: inherit; }
+.button:disabled { opacity: 0.55; cursor: not-allowed; }
+.auth-form, .auth-panel {
+  margin-top: 30px; display: grid; gap: 18px; padding: 24px;
+  background: #fff; border: 1px solid var(--line); border-radius: 18px;
+}
+.auth-field { display: grid; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.auth-field input {
+  width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  font: inherit; font-size: 15px; font-weight: 400; background: #fff; color: var(--ink);
+}
+.auth-field input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.auth-turnstile { min-height: 65px; }
+.auth-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.auth-message { margin-top: 0; font-size: 14px; line-height: 1.5; }
+.auth-user { margin-top: 0; }
+.auth-note { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.auth-setup { display: grid; gap: 16px; }
+.auth-secret {
+  display: block; padding: 12px; border-radius: 12px; background: #f0f4f1;
+  border: 1px solid var(--line); font-size: 13px; line-height: 1.5; word-break: break-all;
+}
+.auth-warning { color: #8a5a00; font-size: 13px; line-height: 1.55; }
 footer {
   width: min(1080px, calc(100% - 40px)); margin: 0 auto; padding: 24px 0 40px;
   border-top: 1px solid var(--line); display: flex; justify-content: space-between;
