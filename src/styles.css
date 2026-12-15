@@ -1511,6 +1511,12 @@ svg {
   color: var(--accent-strong);
 }
 
+.alert.info {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
 .alert-close {
   width: 24px;
   height: 24px;

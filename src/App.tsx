@@ -861,14 +861,18 @@ function Login() {
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [totpRequired, setTotpRequired] = useState(false);
+  const [totpCode, setTotpCode] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileKey, setTurnstileKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   const handleLogin = async (event: FormEvent) => {
     event.preventDefault();
     setError('');
+    setNotice('');
     if (!authUrl) {
       setError('Auth URL chưa được cấu hình.');
       return;
@@ -885,17 +889,29 @@ function Login() {
         body: JSON.stringify({
           email: loginId.trim(),
           password,
+          ...(totpRequired ? { totp_code: totpCode.trim() } : {}),
           'cf-turnstile-response': turnstileToken,
           turnstile: turnstileToken
         })
       });
       const data = await readJson(response);
+      if (data.mfa_required) {
+        setTotpRequired(true);
+        setTotpCode('');
+        setNotice(String(data.error || 'Nhập mã xác thực 6 chữ số từ ứng dụng Authenticator để tiếp tục.'));
+        setTurnstileToken('');
+        setTurnstileKey((value) => value + 1);
+        return;
+      }
       if (!response.ok) throw new Error(String(data.error || `Đăng nhập thất bại (${response.status})`));
       if (!data.token || !data.user) throw new Error('Phản hồi đăng nhập không hợp lệ.');
       setPassword('');
+      setTotpCode('');
+      setTotpRequired(false);
       setSession(String(data.token), data.user as AccountUser);
     } catch (err) {
       setError(errorMessage(err, 'Không thể kết nối máy chủ. Vui lòng thử lại.'));
+      if (totpRequired) setTotpCode('');
       setTurnstileToken('');
       setTurnstileKey((value) => value + 1);
     } finally {
@@ -950,9 +966,36 @@ function Login() {
             </button>
           </div>
         </div>
+        {totpRequired && (
+          <div className="auth-field">
+            <label htmlFor="login-totp">Mã xác thực 6 chữ số</label>
+            <div className="input-wrap">
+              <span className="input-icon"><Icon name="shield-check" size={18} /></span>
+              <input
+                id="login-totp"
+                value={totpCode}
+                onChange={(event) => setTotpCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="000000"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                required
+                autoFocus
+              />
+            </div>
+            <p className="field-hint">Mở ứng dụng Authenticator (Google Authenticator, Microsoft Authenticator, 1Password...) để lấy mã.</p>
+          </div>
+        )}
         <div className="turnstile-slot">
           <TurnstileBox key={turnstileKey} action="login" onToken={setTurnstileToken} />
         </div>
+        {notice && !error && (
+          <div className="alert info" role="status">
+            <Icon name="shield-check" size={16} />
+            <span>{notice}</span>
+          </div>
+        )}
         {error && (
           <div className="alert error" role="alert">
             <Icon name="alert" size={16} />
@@ -960,7 +1003,9 @@ function Login() {
           </div>
         )}
         <button className="button block" type="submit" disabled={busy}>
-          {busy ? <><span className="spinner" /> Đang đăng nhập...</> : <>Đăng nhập <Icon name="arrow-right" /></>}
+          {busy
+            ? <><span className="spinner" /> {totpRequired ? 'Đang xác minh...' : 'Đang đăng nhập...'}</>
+            : <>{totpRequired ? 'Xác minh & đăng nhập' : 'Đăng nhập'} <Icon name="arrow-right" /></>}
         </button>
       </form>
       <p className="auth-switch">Chưa có tài khoản? <a href="/Aniglobal/register">Đăng ký ngay <Icon name="arrow-right" size={14} /></a></p>
