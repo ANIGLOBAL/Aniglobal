@@ -210,6 +210,24 @@ function clearStoredAuth() {
   }
 }
 
+function safeNextPath(raw: string | null) {
+  if (!raw) return '';
+  const value = raw.trim();
+  if (!value || value.startsWith('//') || value.includes('\\') || /[\u0000-\u001f]/.test(value)) return '';
+  try {
+    const url = new URL(value, window.location.origin);
+    if (url.origin !== window.location.origin) return '';
+    if (url.pathname === '/auth/continue') {
+      url.pathname = '/Aniglobal/auth/continue';
+    }
+    if (!url.pathname.startsWith('/Aniglobal/')) return '';
+    if (url.pathname === '/Aniglobal/login' || url.pathname === '/Aniglobal/register') return '';
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return '';
+  }
+}
+
 function isStaffRole(role: string) {
   return ['owner', 'admin', 'moderator'].includes(String(role || '').toLowerCase());
 }
@@ -858,6 +876,7 @@ function AuthShell({ children }: { children: ReactNode }) {
 
 function Login() {
   const { setSession } = useAuth();
+  const nextPath = useMemo(() => safeNextPath(new URLSearchParams(window.location.search).get('next')), []);
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -909,6 +928,7 @@ function Login() {
       setTotpCode('');
       setTotpRequired(false);
       setSession(String(data.token), data.user as AccountUser);
+      if (nextPath) window.location.replace(nextPath);
     } catch (err) {
       setError(errorMessage(err, 'Không thể kết nối máy chủ. Vui lòng thử lại.'));
       if (totpRequired) setTotpCode('');
@@ -1647,22 +1667,104 @@ function AccountPage() {
 }
 
 function AuthContinue() {
+  const { token } = useAuth();
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
-  const hasCode = Boolean(params.get('code'));
+  const nextPath = useMemo(() => `/Aniglobal/auth/continue${window.location.search}`, []);
+  const missingFields = ['client_id', 'redirect_uri', 'code_challenge'].filter((field) => !params.get(field));
+  const requestError = missingFields.length > 0
+    ? 'Yêu cầu đăng nhập không hợp lệ hoặc thiếu thông tin ủy quyền.'
+    : !authUrl
+      ? 'Auth URL chưa được cấu hình.'
+      : '';
+  const [error, setError] = useState(requestError);
+  const [redirecting, setRedirecting] = useState(!requestError && !token);
+  const startedRef = useRef(false);
+  const loginRedirectRef = useRef(false);
+
+  useEffect(() => {
+    setError(requestError);
+    if (requestError) return;
+    if (!token) {
+      setRedirecting(true);
+      if (loginRedirectRef.current) return;
+      loginRedirectRef.current = true;
+      window.location.replace(`/Aniglobal/login?next=${encodeURIComponent(nextPath)}`);
+      return;
+    }
+    if (startedRef.current) return;
+    startedRef.current = true;
+    setRedirecting(false);
+
+    const authorize = async () => {
+      try {
+        const response = await fetch(`${authUrl}/api/oauth/authorize`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            client_id: params.get('client_id') || '',
+            redirect_uri: params.get('redirect_uri') || '',
+            response_type: params.get('response_type') || 'code',
+            scope: params.get('scope') || 'openid profile email',
+            state: params.get('state') || '',
+            code_challenge: params.get('code_challenge') || '',
+            code_challenge_method: params.get('code_challenge_method') || 'S256'
+          })
+        });
+        const data = await readJson(response);
+        if (response.status === 401) {
+          clearStoredAuth();
+          window.location.replace(`/Aniglobal/login?next=${encodeURIComponent(nextPath)}`);
+          return;
+        }
+        if (!response.ok) {
+          throw new Error(String(data.error_description || data.error || `Không thể xác thực (${response.status})`));
+        }
+        const redirect = String(data.redirect || '');
+        if (!redirect) throw new Error('Phản hồi ủy quyền không hợp lệ.');
+        const target = new URL(redirect);
+        if (target.protocol !== 'https:' && target.protocol !== 'http:') {
+          throw new Error('Đường dẫn chuyển hướng không hợp lệ.');
+        }
+        window.location.replace(target.toString());
+      } catch (err) {
+        setRedirecting(false);
+        setError(errorMessage(err, 'Không thể kết nối máy chủ. Vui lòng thử lại.'));
+      }
+    };
+
+    void authorize();
+  }, [nextPath, params, requestError, token]);
+
   return (
-    <main className="page">
-      <div className="empty-state">
-        <span className="state-icon success"><Icon name="shield-check" size={28} /></span>
-        <p className="eyebrow">ANIGLOBAL Account</p>
-        <h1>Tiếp tục đăng nhập</h1>
-        <p className="lede">
-          {hasCode
-            ? 'Đã nhận mã ủy quyền. Phiên đăng nhập sẽ được hoàn tất bởi ứng dụng đích.'
-            : 'Không có mã ủy quyền trong đường dẫn.'}
-        </p>
-        <a className="button ghost" href="/Aniglobal/"><Icon name="arrow-left" size={16} /> Về trang chủ</a>
+    <AuthShell>
+      <div className="auth-card-head">
+        <span className="auth-step-tag"><Icon name="shield-check" size={13} /> ANIGLOBAL Account</span>
+        <h2>{error ? 'Không thể tiếp tục đăng nhập' : 'Đang hoàn tất đăng nhập'}</h2>
+        <p>{error ? 'Yêu cầu đăng nhập chưa thể hoàn tất.' : 'Đang kết nối an toàn với ứng dụng của bạn.'}</p>
       </div>
-    </main>
+      {error ? (
+        <>
+          <div className="alert error" role="alert">
+            <Icon name="alert" size={16} />
+            <span>{error}</span>
+          </div>
+          <div className="session-actions">
+            <button className="button ghost" type="button" onClick={() => window.location.reload()}>
+              <Icon name="arrow-right" size={16} /> Thử lại
+            </button>
+            <a className="button ghost" href="/Aniglobal/"><Icon name="arrow-left" size={16} /> Về trang chủ</a>
+          </div>
+        </>
+      ) : (
+        <div className="alert info" role="status">
+          <span className="spinner" />
+          <span>{redirecting ? 'Đang chuyển đến trang đăng nhập...' : 'Đang tạo mã ủy quyền...'}</span>
+        </div>
+      )}
+    </AuthShell>
   );
 }
 
